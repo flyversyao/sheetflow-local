@@ -1,0 +1,112 @@
+<Window x:Class="SheetPrompt.Gui.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SheetPrompt Local" Height="820" Width="1000" MinHeight="680" MinWidth="880"
+        WindowStartupLocation="CenterScreen" AllowDrop="True" Drop="Window_Drop">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="130"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,10">
+            <Button DockPanel.Dock="Right" Content="激活许可证…" Padding="12,4" VerticalAlignment="Top" Click="ActivateLicense_Click"/>
+            <StackPanel>
+                <TextBlock Text="SheetPrompt Local" FontSize="22" FontWeight="Bold"/>
+                <TextBlock Text="用本地或自建 LLM 批量给 CSV / XLSX 加列；只向你配置的端点发送数据" Foreground="#666" Margin="0,4,0,0"/>
+                <TextBlock x:Name="LicenseText" Foreground="#444" Margin="0,4,0,0"/>
+            </StackPanel>
+        </DockPanel>
+
+        <DockPanel Grid.Row="1">
+            <TextBlock Text="输入文件：" Width="86" VerticalAlignment="Center"/>
+            <Button DockPanel.Dock="Right" Content="浏览…" Padding="10,2" Click="InputBrowse_Click"/>
+            <TextBox x:Name="InputBox" Margin="8,0" VerticalContentAlignment="Center" ToolTip="可把文件拖进窗口；支持 .csv .xlsx .xls"/>
+        </DockPanel>
+
+        <StackPanel Grid.Row="2" Margin="0,10,0,0">
+            <TextBlock Text="提示词模板（用 {{列名}} 引用单元格，例如：把这条评价分类为正面/负面: {{review}}）" Foreground="#555"/>
+            <TextBox x:Name="TemplateBox" Height="64" Margin="0,4,0,0" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+        </StackPanel>
+
+        <Grid Grid.Row="3" Margin="0,10,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="Base URL：" VerticalAlignment="Center"/>
+            <TextBox x:Name="BaseUrlBox" Grid.Column="1" Margin="8,0,12,0" VerticalContentAlignment="Center" Text="http://localhost:11434/v1"/>
+            <TextBlock Grid.Column="2" Text="模型：" VerticalAlignment="Center"/>
+            <TextBox x:Name="ModelBox" Grid.Column="3" Margin="8,0,0,0" VerticalContentAlignment="Center" ToolTip="例如 qwen2.5:7b"/>
+        </Grid>
+
+        <Grid Grid.Row="4" Margin="0,10,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="1.6*"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="API Key：" VerticalAlignment="Center"/>
+            <PasswordBox x:Name="ApiKeyBox" Grid.Column="1" Margin="8,0,12,0" VerticalContentAlignment="Center" ToolTip="本地端点可留空；也可用环境变量 SHEETPROMPT_API_KEY"/>
+            <TextBlock Grid.Column="2" Text="系统提示：" VerticalAlignment="Center"/>
+            <TextBox x:Name="SystemBox" Grid.Column="3" Margin="8,0,0,0" VerticalContentAlignment="Center" ToolTip="可选，例如：you are a precise data processor"/>
+        </Grid>
+
+        <DockPanel Grid.Row="5" Margin="0,10,0,0">
+            <TextBlock Text="输出文件：" Width="86" VerticalAlignment="Center"/>
+            <Button DockPanel.Dock="Right" Content="浏览…" Padding="10,2" Click="OutputBrowse_Click"/>
+            <TextBox x:Name="OutputBox" Margin="8,0" VerticalContentAlignment="Center" ToolTip="扩展名决定格式：.csv 或 .xlsx；不会覆盖输入文件"/>
+        </DockPanel>
+
+        <StackPanel Grid.Row="6" Orientation="Horizontal" Margin="0,10,0,0">
+            <TextBlock Text="分隔符：" VerticalAlignment="Center"/>
+            <TextBox x:Name="DelimiterBox" Width="28" Margin="4,0,12,0" Text="," VerticalContentAlignment="Center" ToolTip="CSV 分隔符，默认逗号；欧洲 CSV 常用分号 ;"/>
+            <TextBlock Text="并发：" VerticalAlignment="Center"/>
+            <TextBox x:Name="ConcurrencyBox" Width="44" Margin="4,0,12,0" Text="1" VerticalContentAlignment="Center"/>
+            <TextBlock Text="重试：" VerticalAlignment="Center"/>
+            <TextBox x:Name="RetriesBox" Width="44" Margin="4,0,12,0" Text="2" VerticalContentAlignment="Center"/>
+            <TextBlock Text="最多处理行数（0=全部）：" VerticalAlignment="Center"/>
+            <TextBox x:Name="MaxRowsBox" Width="60" Margin="4,0,12,0" Text="0" VerticalContentAlignment="Center"/>
+            <CheckBox x:Name="ResumeCheck" Content="断点续跑（Pro）" VerticalAlignment="Center" Margin="0,0,12,0"/>
+            <CheckBox x:Name="AllTextCheck" Content="全部按文本输出" VerticalAlignment="Center"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="7" Orientation="Horizontal" Margin="0,12,0,0">
+            <Button x:Name="TestButton" Content="测试连接" Padding="12,4" Click="TestConnection_Click"/>
+            <Button x:Name="DryRunButton" Content="预览提示词" Padding="12,4" Margin="8,0,0,0" Click="DryRun_Click"/>
+            <Button x:Name="PreviewButton" Content="试跑 5 行" Padding="12,4" Margin="8,0,0,0" Click="PreviewPrompt_Click"/>
+            <Button x:Name="RunButton" Content="开始处理" Padding="16,5" Margin="8,0,0,0" Click="RunPrompt_Click"/>
+        </StackPanel>
+
+        <DockPanel Grid.Row="8" Margin="0,12,0,0">
+            <TextBlock DockPanel.Dock="Top" Text="试跑结果（前 5 行）" Foreground="#555" Margin="0,0,0,4"/>
+            <DataGrid x:Name="PreviewGrid" AutoGenerateColumns="True" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal"/>
+        </DockPanel>
+
+        <TextBox x:Name="LogBox" Grid.Row="9" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12" Margin="0,10,0,0"/>
+
+        <Grid Grid.Row="10" Margin="0,6,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <ProgressBar x:Name="Progress" Grid.Row="0" Height="4" IsIndeterminate="False" Margin="0,0,0,4"/>
+            <DockPanel Grid.Row="1">
+                <Button x:Name="CancelButton" DockPanel.Dock="Right" Content="取消" Padding="12,2" IsEnabled="False" Click="Cancel_Click"/>
+                <TextBlock x:Name="StatusText" Text="就绪" Foreground="#555" VerticalAlignment="Center"/>
+            </DockPanel>
+        </Grid>
+    </Grid>
+</Window>

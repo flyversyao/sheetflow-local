@@ -1,0 +1,106 @@
+name: ci
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build -c Release --no-restore --nologo
+
+      - name: Test
+        run: dotnet test -c Release --no-build --nologo --logger "trx;LogFileName=test-results.trx"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: '**/test-results.trx'
+
+      - name: Excel smoke test
+        run: |
+          dotnet run --project tools/SheetFlow.Fixtures -- bench-data/fixtures
+          dotnet run --project src/SheetFlow.Cli -- merge --out bench-data/fixtures/merged.csv bench-data/fixtures/orders.xlsx bench-data/fixtures/orders_extra.csv
+          dotnet run --project src/SheetFlow.Cli -- merge --out bench-data/fixtures/merged.xlsx bench-data/fixtures/orders.xlsx bench-data/fixtures/orders_extra.csv
+          dotnet run --project src/SheetFlow.Cli -- split --in bench-data/fixtures/orders.xlsx --out bench-data/fixtures/split-x --by shop --format xlsx
+          # reconcile 需要 Pro 许可证，CI 无签发私钥，改由单元测试覆盖
+
+      - name: Publish CLI
+        run: dotnet publish src/SheetFlow.Cli -c Release -r win-x64 --self-contained false -o artifacts/cli
+
+      - name: Upload CLI artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sheetflow-cli-win-x64
+          path: artifacts/cli
+
+      - name: Publish GUI
+        run: dotnet publish src/SheetFlow.Gui -c Release -r win-x64 --self-contained false -o artifacts/gui
+
+      - name: Upload GUI artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sheetflow-gui-win-x64
+          path: artifacts/gui
+
+      - name: Package portable zip
+        run: powershell -ExecutionPolicy Bypass -File scripts/package.ps1
+
+      - name: Upload portable package
+        uses: actions/upload-artifact@v4
+        with:
+          name: sheetflow-local-win-x64
+          path: dist/*.zip
+
+      - name: Package SheetPrompt portable zip
+        run: powershell -ExecutionPolicy Bypass -File scripts/package-sheetprompt.ps1
+
+      - name: Upload SheetPrompt portable package
+        uses: actions/upload-artifact@v4
+        with:
+          name: sheetprompt-local-win-x64
+          path: dist/SheetPrompt.Local-*.zip
+
+  benchmark:
+    runs-on: windows-latest
+    needs: build-test
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Generate synthetic data (1M rows)
+        shell: pwsh
+        run: ./benchmarks/generate.ps1 -Rows 1000000 -OutDir bench-data
+
+      - name: Build CLI
+        run: dotnet build src/SheetFlow.Cli -c Release --nologo
+
+      - name: Run benchmark
+        shell: pwsh
+        run: ./benchmarks/run.ps1
+
+      - name: Upload benchmark report
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-report
+          path: bench-data/report.md

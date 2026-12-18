@@ -1,0 +1,166 @@
+<Window x:Class="SheetFlow.Gui.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SheetFlow Local" Height="720" Width="960" MinHeight="580" MinWidth="840"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="170"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,10">
+            <Button DockPanel.Dock="Right" Content="激活许可证…" Padding="12,4" VerticalAlignment="Top"
+                    Click="ActivateLicense_Click"/>
+            <StackPanel>
+                <TextBlock Text="SheetFlow Local" FontSize="22" FontWeight="Bold"/>
+                <TextBlock Text="本地处理 CSV / Excel，文件不上传；原文件只读，结果写入新文件" Foreground="#666" Margin="0,4,0,0"/>
+                <TextBlock x:Name="LicenseText" Foreground="#444" Margin="0,4,0,0"/>
+            </StackPanel>
+        </DockPanel>
+
+        <TabControl x:Name="MainTabs" Grid.Row="1">
+            <TabItem Header="合并">
+                <Grid Margin="12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <ListBox x:Name="MergeFiles" Grid.Row="0" AllowDrop="True"
+                             Drop="MergeFiles_Drop" DragOver="MergeFiles_DragOver"/>
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,8,0,0">
+                        <Button Content="添加文件…" Padding="12,4" Click="MergeAdd_Click"/>
+                        <Button Content="移除选中" Padding="12,4" Margin="8,0,0,0" Click="MergeRemove_Click"/>
+                        <Button Content="清空" Padding="12,4" Margin="8,0,0,0" Click="MergeClear_Click"/>
+                        <TextBlock Text="（可把文件拖进上面的列表）" Foreground="#888" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                    </StackPanel>
+                    <DockPanel Grid.Row="2" Margin="0,8,0,0">
+                        <TextBlock Text="输出文件：" VerticalAlignment="Center"/>
+                        <Button DockPanel.Dock="Right" Content="浏览…" Padding="10,2" Click="MergeOutputBrowse_Click"/>
+                        <TextBox x:Name="MergeOutput" Margin="8,0" VerticalContentAlignment="Center"
+                                 ToolTip="扩展名决定格式：.csv 或 .xlsx"/>
+                    </DockPanel>
+                    <CheckBox x:Name="MergeAddSource" Grid.Row="3" Content="添加来源文件列（_source）" Margin="0,8,0,0"/>
+                    <StackPanel Grid.Row="4" Orientation="Horizontal" Margin="0,10,0,0">
+                        <Button Content="加载规则…" Padding="12,4" Click="MergeLoadRule_Click"/>
+                        <Button Content="保存规则…" Padding="12,4" Margin="8,0,0,0" Click="MergeSaveRule_Click"/>
+                        <Button Content="开始合并" Padding="16,5" Margin="8,0,0,0" Click="MergeRun_Click"/>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="拆分">
+                <Grid Margin="12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <DockPanel Grid.Row="0">
+                        <TextBlock Text="输入文件：" Width="86" VerticalAlignment="Center"/>
+                        <Button DockPanel.Dock="Right" Content="浏览…" Padding="10,2" Click="SplitInputBrowse_Click"/>
+                        <TextBox x:Name="SplitInput" Margin="8,0" VerticalContentAlignment="Center"/>
+                    </DockPanel>
+                    <DockPanel Grid.Row="1" Margin="0,8,0,0">
+                        <TextBlock Text="输出目录：" Width="86" VerticalAlignment="Center"/>
+                        <Button DockPanel.Dock="Right" Content="浏览…" Padding="10,2" Click="SplitDirBrowse_Click"/>
+                        <TextBox x:Name="SplitDir" Margin="8,0" VerticalContentAlignment="Center"/>
+                    </DockPanel>
+                    <DockPanel Grid.Row="2" Margin="0,8,0,0">
+                        <TextBlock Text="按列拆分：" Width="86" VerticalAlignment="Center"/>
+                        <TextBox x:Name="SplitBy" Margin="8,0" VerticalContentAlignment="Center"
+                                 ToolTip="例如 shop；与“每文件行数”二选一"/>
+                    </DockPanel>
+                    <DockPanel Grid.Row="3" Margin="0,8,0,0">
+                        <TextBlock Text="每文件行数：" Width="86" VerticalAlignment="Center"/>
+                        <TextBox x:Name="SplitMaxRows" Margin="8,0" VerticalContentAlignment="Center"
+                                 ToolTip="不按列时按行数切块"/>
+                    </DockPanel>
+                    <DockPanel Grid.Row="4" Margin="0,8,0,0">
+                        <TextBlock Text="输出格式：" Width="86" VerticalAlignment="Center"/>
+                        <ComboBox x:Name="SplitFormat" Width="120" Margin="8,0" SelectedIndex="0">
+                            <ComboBoxItem Content="csv"/>
+                            <ComboBoxItem Content="xlsx"/>
+                        </ComboBox>
+                    </DockPanel>
+                    <StackPanel Grid.Row="5" Orientation="Horizontal" Margin="0,12,0,0">
+                        <Button Content="加载规则…" Padding="12,4" Click="SplitLoadRule_Click"/>
+                        <Button Content="保存规则…" Padding="12,4" Margin="8,0,0,0" Click="SplitSaveRule_Click"/>
+                        <Button Content="预览计划（dry-run）" Padding="12,4" Margin="8,0,0,0" Click="SplitPreview_Click"/>
+                        <Button Content="开始拆分" Padding="16,4" Margin="8,0,0,0" Click="SplitRun_Click"/>
+                    </StackPanel>
+                    <TextBlock Grid.Row="6" Text="提示：先预览，确认文件数与行数后再执行。" Foreground="#888" Margin="0,10,0,0"/>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="对账">
+                <Grid Margin="12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <DockPanel Grid.Row="0">
+                        <TextBlock Text="左表：" Width="86" VerticalAlignment="Center"/>
+                        <Button DockPanel.Dock="Right" Content="浏览…" Padding="10,2" Click="ReconLeftBrowse_Click"/>
+                        <TextBox x:Name="ReconLeft" Margin="8,0" VerticalContentAlignment="Center"/>
+                    </DockPanel>
+                    <DockPanel Grid.Row="1" Margin="0,8,0,0">
+                        <TextBlock Text="右表：" Width="86" VerticalAlignment="Center"/>
+                        <Button DockPanel.Dock="Right" Content="浏览…" Padding="10,2" Click="ReconRightBrowse_Click"/>
+                        <TextBox x:Name="ReconRight" Margin="8,0" VerticalContentAlignment="Center"/>
+                    </DockPanel>
+                    <DockPanel Grid.Row="2" Margin="0,8,0,0">
+                        <TextBlock Text="关键列：" Width="86" VerticalAlignment="Center"/>
+                        <TextBox x:Name="ReconKeys" Margin="8,0" VerticalContentAlignment="Center"
+                                 ToolTip="多列用逗号分隔，例如 order_id 或 order_id,shop"/>
+                    </DockPanel>
+                    <DockPanel Grid.Row="3" Margin="0,8,0,0">
+                        <TextBlock Text="输出目录：" Width="86" VerticalAlignment="Center"/>
+                        <Button DockPanel.Dock="Right" Content="浏览…" Padding="10,2" Click="ReconDirBrowse_Click"/>
+                        <TextBox x:Name="ReconDir" Margin="8,0" VerticalContentAlignment="Center"/>
+                    </DockPanel>
+                    <DockPanel Grid.Row="4" Margin="0,8,0,0">
+                        <TextBlock Text="输出格式：" Width="86" VerticalAlignment="Center"/>
+                        <ComboBox x:Name="ReconFormat" Width="120" Margin="8,0" SelectedIndex="0">
+                            <ComboBoxItem Content="csv"/>
+                            <ComboBoxItem Content="xlsx"/>
+                        </ComboBox>
+                    </DockPanel>
+                    <StackPanel Grid.Row="5" Orientation="Horizontal" Margin="0,12,0,0">
+                        <Button Content="加载规则…" Padding="12,4" Click="ReconLoadRule_Click"/>
+                        <Button Content="保存规则…" Padding="12,4" Margin="8,0,0,0" Click="ReconSaveRule_Click"/>
+                        <Button Content="开始对账" Padding="16,5" Margin="8,0,0,0" Click="ReconRun_Click"/>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <TextBox x:Name="LogBox" Grid.Row="2" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True"
+                 VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12" Margin="0,12,0,0"/>
+
+        <Grid Grid.Row="3" Margin="0,6,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <ProgressBar x:Name="WorkProgress" Grid.Row="0" Height="4" IsIndeterminate="False" Visibility="Hidden" Margin="0,0,0,4"/>
+            <DockPanel Grid.Row="1">
+                <Button x:Name="CancelButton" DockPanel.Dock="Right" Content="取消" Padding="12,2" IsEnabled="False" Click="Cancel_Click"/>
+                <TextBlock x:Name="StatusText" Text="就绪" Foreground="#555" VerticalAlignment="Center"/>
+            </DockPanel>
+        </Grid>
+    </Grid>
+</Window>

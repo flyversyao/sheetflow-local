@@ -1,0 +1,38 @@
+# --- 凭据与本地环境：绝不入库 ---
+*.txt
+!docs/**/*.txt
+
+# 本地工具与二进制
+tools/gh/
+
+# 构建产物
+bin/
+obj/
+[Bb]in/
+[Oo]bj/
+artifacts/
+publish/
+*.user
+*.suo
+.vs/
+
+# 测试与基准产出
+TestResults/
+*.trx
+bench-data/
+*.csv.tmp
+*.xlsx.tmp
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
+
+# 许可证私钥与本地机密
+*.pem
+*.key
+secrets/
+dist/
+tools/butler/

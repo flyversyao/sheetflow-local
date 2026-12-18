@@ -1,0 +1,21 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SheetFlow.Cli/SheetFlow.Cli.csproj" />
+    <Project Path="src/SheetFlow.Core/SheetFlow.Core.csproj" />
+    <Project Path="src/SheetFlow.Gui/SheetFlow.Gui.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SheetFlow.Tests/SheetFlow.Tests.csproj" />
+  </Folder>
+  <Folder Name="/products/sheetprompt/">
+    <Project Path="products/sheetprompt/src/SheetPrompt.Cli/SheetPrompt.Cli.csproj" />
+    <Project Path="products/sheetprompt/src/SheetPrompt.Core/SheetPrompt.Core.csproj" />
+    <Project Path="products/sheetprompt/src/SheetPrompt.Gui/SheetPrompt.Gui.csproj" />
+    <Project Path="products/sheetprompt/tests/SheetPrompt.Tests/SheetPrompt.Tests.csproj" />
+    <Project Path="products/sheetprompt/tools/SheetPrompt.LicenseGen/SheetPrompt.LicenseGen.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/SheetFlow.Fixtures/SheetFlow.Fixtures.csproj" />
+    <Project Path="tools/SheetFlow.LicenseGen/SheetFlow.LicenseGen.csproj" />
+  </Folder>
+</Solution>
