@@ -8,6 +8,10 @@
 >
 > 当前为 Early Access：可交付功能、已知问题和版本差异以对应 Release 说明为准；未完成功能不会写成已交付。
 
+## 本仓库的其他产品：SheetPrompt Local
+
+同一仓库的 [`products/sheetprompt/`](products/sheetprompt/README.md) 目录还包含 **SheetPrompt Local**：用任意 OpenAI 兼容端点（Ollama、LM Studio、vLLM 等）批量处理 CSV/XLSX 表格——按行渲染 `{{列名}}` 提示词模板，把分类、翻译、抽取或摘要结果写入新列。它使用独立的离线许可证（与 SheetFlow 不通用），Lite 免费每次最多 50 行、并发 1，Pro 为 $19 早鸟 → $29。Windows x64 便携包见同一 [Release v0.1.0](https://github.com/flyversyao/sheetflow-local/releases/tag/v0.1.0)；itch.io 项目页尚在准备中。
+
 ## 适合谁
 
 - **跨境电商运营**：合并多平台订单、按站点/日期拆分、核对结算金额。
