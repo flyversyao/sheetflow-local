@@ -62,7 +62,6 @@ SheetPrompt.Cli.exe run --in orders.xlsx --out orders-ai.xlsx `
 ## 测试
 
 - `dotnet test products/sheetprompt/tests/SheetPrompt.Tests`（22 项：模板、HTTP 客户端、运行器、续跑、策略）
-- 本地假端点：`bench-data/fake_llm_server.py`（仅本地验证用，已被 gitignore）；已手工验证
-  `test`、CSV 3 行运行、xlsx 输入输出、Lite 续跑拒绝。
+- 已用本地假 OpenAI 兼容端点手工验证 `test`、CSV 3 行运行、xlsx 输入输出、Lite 续跑拒绝。
 - GUI 手工冒烟：启动标题 `SheetPrompt Local 0.1.0`、响应正常；解压包与安装/卸载脚本均已验证。
 - 许可隔离手工验证：无许可证 / SheetFlow 许可证 → Lite（`--resume` 被拒）；SheetPrompt 许可证 → Pro（`--resume --concurrency 2` 成功）。
