@@ -1,7 +1,7 @@
 # SheetPrompt Local — itch.io 商品页文案（草稿，未发布）
 
-> 状态：草稿；定价以用户确认为准（建议 Lite 免费 50 行/次，Pro $19 早鸟 → $29）。
-> 发布前需人工确认：产品定位、定价、可见性、合规。
+> 状态：商品页文案；**定价已确认（2026-12-19）**：Lite 免费（每次 ≤50 行、并发 1），Pro $19 早鸟 → $29。
+> 待办：itch.io 账号下尚未确认/创建 `SheetPrompt Local` 项目页；上架与可见性仍需网页后台操作。
 
 ## 英文（itch.io 主文案）
 
@@ -42,7 +42,7 @@ The output keeps every original column and adds `ai_result` and `ai_error`. Your
 - A local or remote OpenAI-compatible chat endpoint. For a fully local setup, install Ollama or LM Studio and pull a model (e.g. `qwen2.5:7b`).
 - No .NET runtime installation needed (self-contained build).
 
-### Pricing (draft — to be confirmed)
+### Pricing
 
 - **Lite (free):** up to 50 rows per run, concurrency 1.
 - **Pro:** unlimited rows, concurrency, resume — **$19 early bird**, regularly **$29**.
@@ -75,9 +75,9 @@ By default SheetPrompt talks only to the endpoint you configure. With a local en
 **介绍：**
 把表格交给 SheetPrompt，填一句模板（比如「把这条评价分为正面/负面：{{review}}」），每行就会多出一列 AI 结果。支持任意 OpenAI 兼容端点（Ollama、LM Studio、vLLM、llama.cpp 等），先用 5 行试跑预览，再全量处理；原文件只读，输出新增 `ai_result` / `ai_error` 两列。
 
-**功能：** 模板列替换、端点测试、预览提示词、试跑 5 行、并发 1–4、重试、失败行单独标记、断点续跑、CSV/XLSX 输入输出、进度条与取消、离线许可证。
+**功能：** 模板列替换、端点测试、预览提示词、试跑 5 行、可调并发（Lite 固定为 1）、重试、失败行单独标记、断点续跑、CSV/XLSX 输入输出、进度条与取消、离线许可证。
 
-**定价（草稿）：** Lite 免费（每次 ≤50 行、并发 1）；Pro $19 早鸟 / $29（不限行数、并发、续跑）。
+**定价（已确认）：** Lite 免费（每次 ≤50 行、并发 1）；Pro $19 早鸟 / $29（不限行数、并发、续跑）。
 
 **隐私：** 默认只访问你配置的端点；用本地端点时数据不离开本机；无遥测。
 

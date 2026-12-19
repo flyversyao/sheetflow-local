@@ -1,6 +1,6 @@
-# SheetPrompt Local（原型）
+# SheetPrompt Local
 
-**状态：v0.1 原型（Core + CLI + WPF GUI），已可打包运行；未建 itch 项目、未发布。**
+**状态：v0.1.0（Core + CLI + WPF GUI），已打包并在 [GitHub Release v0.1.0](https://github.com/flyversyao/sheetflow-local/releases/tag/v0.1.0) 提供 Windows x64 便携包；itch.io 项目页尚未确认，未上架。**
 
 用本地（或任意 OpenAI 兼容）模型批量处理 CSV/XLSX：按行渲染提示词模板，把结果写到新列。
 
@@ -11,7 +11,7 @@
 3. 「测试连接」确认可达；「预览提示词」只看前几行渲染结果（不调模型）；
    「试跑 5 行」调用模型并在下方表格预览结果（不写最终输出）。
 4. 选择输出文件（CSV 分隔符默认逗号，可在「分隔符」里改成 `;` 等）→「开始处理」；底部进度条与「取消」；日志显示行数统计与错误。
-5. 「激活许可证…」选择许可证文件（原型复用 SheetFlow 许可证）。
+5. 「激活许可证…」选择 SheetPrompt 许可证文件。SheetPrompt 使用**独立**的离线许可证（默认保存到 `%APPDATA%\SheetPrompt\license.txt`，也可用 `SHEETPROMPT_LICENSE_FILE` 指定）；SheetFlow 的许可证不能解锁 SheetPrompt。
 
 ## 便携包
 
@@ -61,7 +61,7 @@ SheetPrompt.Cli.exe run --in orders.xlsx --out orders-ai.xlsx `
 
 ## 测试
 
-- `dotnet test products/sheetprompt/tests/SheetPrompt.Tests`（22 项：模板、HTTP 客户端、运行器、续跑、策略）
+- `dotnet test products/sheetprompt/tests/SheetPrompt.Tests`（27 项：模板、HTTP 客户端、运行器、续跑、策略、独立许可存储）
 - 已用本地假 OpenAI 兼容端点手工验证 `test`、CSV 3 行运行、xlsx 输入输出、Lite 续跑拒绝。
 - GUI 手工冒烟：启动标题 `SheetPrompt Local 0.1.0`、响应正常；解压包与安装/卸载脚本均已验证。
 - 许可隔离手工验证：无许可证 / SheetFlow 许可证 → Lite（`--resume` 被拒）；SheetPrompt 许可证 → Pro（`--resume --concurrency 2` 成功）。
